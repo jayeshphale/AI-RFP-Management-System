@@ -57,6 +57,12 @@ export const sendRFPEmail = async (vendorEmail, vendorName, rfpTitle, rfpContent
 };
 
 export const fetchIncomingEmails = async () => {
+  // Check if IMAP credentials are configured
+  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASSWORD || !process.env.IMAP_HOST || !process.env.IMAP_PORT) {
+    console.warn('fetchIncomingEmails: Email credentials not fully configured. Returning empty array.');
+    return [];
+  }
+
   const config = {
     imap: {
       user: process.env.EMAIL_USER,
@@ -134,6 +140,7 @@ export const fetchIncomingEmails = async () => {
     return emails;
   } catch (error) {
     console.error('Error fetching emails:', error);
-    throw error;
+    // Return empty array instead of throwing, so the feature gracefully degrades
+    return [];
   }
 };

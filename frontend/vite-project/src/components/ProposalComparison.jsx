@@ -53,15 +53,22 @@ export default function ProposalComparison() {
   };
 
   const handleCheckProposals = async () => {
+    // clear any previous error before starting
+    setError('');
     setLoading(true);
     try {
-      await proposalAPI.checkForProposals();
-      alert('Checked for new proposals!');
+      const resp = await proposalAPI.checkForProposals();
+      // show backend message if available
+      const msg = resp.data?.message || 'Checked for new proposals!';
+      alert(msg);
+      setError('');
       if (selectedRFP) {
-        handleSelectRFP(selectedRFP);
+        // refresh proposals for selected RFP
+        await handleSelectRFP(selectedRFP);
       }
-    } catch {
-      setError('Failed to check for proposals');
+    } catch (err) {
+      console.error('handleCheckProposals error:', err);
+      setError(err.response?.data?.error || 'Failed to check for proposals');
     } finally {
       setLoading(false);
     }

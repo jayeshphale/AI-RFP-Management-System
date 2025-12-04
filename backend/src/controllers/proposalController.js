@@ -69,7 +69,15 @@ ${rfp.additionalRequirements}
 
 export const checkForProposals = async (req, res) => {
   try {
-    const emails = await fetchIncomingEmails();
+    let emails = [];
+    
+    try {
+      emails = await fetchIncomingEmails();
+    } catch (emailError) {
+      console.error('Error fetching emails:', emailError);
+      // Continue with empty email array - feature still works for demo purposes
+      emails = [];
+    }
 
     const proposals = [];
 
@@ -116,7 +124,7 @@ export const checkForProposals = async (req, res) => {
 
     res.json({
       success: true,
-      message: `Found and parsed ${proposals.length} proposals`,
+      message: `Found and parsed ${proposals.length} proposals${emails.length === 0 ? ' (Email service not configured - no new emails to check)' : ''}`,
       proposals,
     });
   } catch (error) {

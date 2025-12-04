@@ -1,353 +1,213 @@
-# AI-Powered RFP Management System
 
-A comprehensive web application that streamlines the procurement process by leveraging AI to create RFPs from natural language, manage vendors, send RFPs via email, automatically parse vendor responses, and provide AI-assisted proposal comparison and recommendations.
+# AI-Powered RFP Management System (Aerchain SDE-1 Take-Home Challenge)
 
-## Project Overview
+This repository contains a full-stack AI-assisted Request For Proposal (RFP) management system. It provides end-to-end capabilities: convert natural language to RFPs, manage vendors, send RFPs by email, parse vendor replies (proposals) using AI, and evaluate/compare proposals with an AI-assisted recommendation.
 
-This system addresses the challenges of manual RFP management by:
-- Converting natural language procurement descriptions into structured RFPs
-- Automating vendor communication via email
-- Parsing unstructured vendor responses automatically using AI
-- Providing intelligent proposal comparison and scoring
-- Recommending the best vendor based on RFP requirements
+---
 
-## Tech Stack
+## 1. Project Setup
 
-### Frontend
-- **React 19** - Modern React with hooks for dynamic UI
-- **Vite** - Lightning-fast build tool
-- **Axios** - HTTP client for API communication
-- **CSS3** - Custom styling with responsive design
+### a. Prerequisites
+- Node.js: v18+ (Node 24 tested)
+- npm (bundled with Node) or yarn
+- MongoDB: local instance or connection string (MongoDB URI)
+- OpenAI API key (for live AI evaluation) — set `OPENAI_API_KEY`
+- Email account (SMTP/IMAP) for sending and receiving proposals (optional for demo). Gmail app password recommended if using Gmail.
 
-### Backend
-- **Node.js** with **Express.js** - REST API server
-- **MongoDB** - NoSQL database for flexible data storage
-- **Mongoose** - MongoDB object modeling
-- **OpenAI API** - GPT-3.5-turbo for AI processing
-
-### Email Integration
-- **Nodemailer** - SMTP-based email sending
-- **IMAP-Simple** - Email receiving and parsing
-- **Mailparser** - Email parsing and extraction
-
-### Key Libraries
-- **UUID** - Unique identifier generation
-- **CORS** - Cross-origin resource sharing
-- **Dotenv** - Environment variable management
-
-## Project Structure
-
-```
-ai-rfp-system/
-├── backend/
-│   ├── src/
-│   │   ├── index.js                 # Main entry point
-│   │   ├── config/
-│   │   │   └── database.js          # MongoDB configuration
-│   │   ├── models/
-│   │   │   ├── RFP.js               # RFP schema
-│   │   │   ├── Vendor.js            # Vendor schema
-│   │   │   └── Proposal.js          # Proposal schema
-│   │   ├── controllers/
-│   │   │   ├── rfpController.js     # RFP logic
-│   │   │   ├── vendorController.js  # Vendor logic
-│   │   │   └── proposalController.js# Proposal logic
-│   │   ├── services/
-│   │   │   ├── aiService.js         # AI/LLM integration
-│   │   │   └── emailService.js      # Email handling
-│   │   ├── routes/
-│   │   │   ├── rfpRoutes.js
-│   │   │   ├── vendorRoutes.js
-│   │   │   └── proposalRoutes.js
-│   │   ├── middleware/              # Middleware (future)
-│   │   └── utils/                   # Utility functions
-│   ├── scripts/
-│   │   └── seed.js                  # Database seeding
-│   ├── package.json
-│   └── .env.example
-├── frontend/
-│   └── vite-project/
-│       ├── src/
-│       │   ├── App.jsx              # Main app component
-│       │   ├── App.css              # App styling
-│       │   ├── main.jsx             # Entry point
-│       │   ├── components/
-│       │   │   ├── RFPCreator.jsx   # Create RFP from natural language
-│       │   │   ├── VendorManager.jsx# Manage vendors
-│       │   │   ├── RFPList.jsx      # List and send RFPs
-│       │   │   └── ProposalComparison.jsx # Compare proposals
-│       │   ├── services/
-│       │   │   └── api.js           # API client
-│       │   └── styles/
-│       │       ├── global.css
-│       │       ├── RFPCreator.css
-│       │       ├── VendorManager.css
-│       │       ├── RFPList.css
-│       │       └── ProposalComparison.css
-│       └── package.json
-└── README.md
+Environment variables (create `backend/.env`) — required keys:
+```env
+MONGODB_URI=mongodb://localhost:27017/ai-rfp-system
+OPENAI_API_KEY=sk-...
+EMAIL_USER=you@example.com
+EMAIL_PASSWORD=app-password-or-pw
+EMAIL_FROM=you@example.com
+IMAP_HOST=imap.gmail.com
+IMAP_PORT=993
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+PORT=5002
+FRONTEND_URL=http://localhost:5173
+NODE_ENV=development
 ```
 
-## Prerequisites
+### b. Install steps (frontend & backend)
+From the repository root:
 
-- **Node.js** >= 16
-- **MongoDB** (local or cloud - MongoDB Atlas)
-- **OpenAI API Key** (free trial or paid account)
-- **Gmail Account** (for email functionality with app password)
-
-## Installation & Setup
-
-### 1. Clone the Repository
-
-```bash
-git clone <repository-url>
-cd ai-rfp-system
-```
-
-### 2. Backend Setup
-
-#### Install Dependencies
+Backend
 ```bash
 cd backend
 npm install
 ```
 
-#### Configure Environment Variables
-
-Create a `.env` file in the `backend` directory:
-
-```env
-# Database
-MONGODB_URI=mongodb://localhost:27017/ai-rfp-system
-
-# AI/LLM
-OPENAI_API_KEY=your_openai_api_key_here
-
-# Email Configuration (Gmail with App Password)
-EMAIL_USER=your_email@gmail.com
-EMAIL_PASSWORD=your_app_specific_password
-EMAIL_FROM=your_email@gmail.com
-IMAP_HOST=imap.gmail.com
-IMAP_PORT=993
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-
-# Server
-PORT=5000
-NODE_ENV=development
-FRONTEND_URL=http://localhost:5173
-```
-
-#### MongoDB Setup
-
-**Local MongoDB:**
-```bash
-# On Windows (if MongoDB is installed)
-mongod
-```
-
-**Or use MongoDB Atlas (Cloud):**
-- Create account at https://www.mongodb.com/cloud/atlas
-- Create a cluster and get connection string
-- Use connection string in `MONGODB_URI`
-
-#### Email Configuration
-
-For Gmail with SMTP/IMAP:
-1. Enable 2-Factor Authentication in Gmail
-2. Generate App Password: https://myaccount.google.com/apppasswords
-3. Use the 16-character password as `EMAIL_PASSWORD`
-
-#### Seed Database (Optional)
-
-```bash
-npm run seed
-```
-
-This creates sample vendors and RFP data for testing.
-
-#### Start Backend Server
-
-```bash
-npm run dev
-```
-
-Backend runs on: `http://localhost:5000`
-
-### 3. Frontend Setup
-
-#### Install Dependencies
+Frontend (Vite + React)
 ```bash
 cd frontend/vite-project
 npm install
 ```
 
-#### Start Development Server
+### c. How to configure email sending/receiving
+- Provide valid `EMAIL_USER` and `EMAIL_PASSWORD` in `backend/.env`.
+- For Gmail: enable 2-step verification and create an App Password, use that as `EMAIL_PASSWORD`.
+- `IMAP_HOST` should be `imap.gmail.com`, `IMAP_PORT` = `993` (TLS). SMTP: `smtp.gmail.com`, port `587`.
+- If you prefer not to configure email, the application falls back gracefully: `POST /api/proposals/check` will return 200 with a message indicating email service is not configured.
 
+### d. How to run everything locally
+1. Start MongoDB (if not running): follow your OS-specific instructions.
+2. Start backend (from `backend/`):
+```powershell
+cd backend
+node src/index.js
+```
+This starts the backend on `http://localhost:5002` (default). Verify health:
 ```bash
+curl http://localhost:5002/api/health
+```
+3. Start frontend (from `frontend/vite-project`):
+```bash
+cd frontend/vite-project
 npm run dev
 ```
+Open: `http://localhost:5173`
 
-Frontend runs on: `http://localhost:5173`
+### e. Any seed data or initial scripts
+- The repository contains a seeding script (`backend/scripts/seed.js`) that populates demo vendors, RFPs, and proposals. To run:
+```bash
+cd backend
+node scripts/seed.js
+```
+This creates example vendors, 6 demo RFPs and a few demo proposals so you can exercise the UI without email configuration.
 
-## API Documentation
+---
 
-### RFP Endpoints
+## 2. Tech Stack
+- Frontend: React (Vite, JSX)
+- Backend: Node.js (ES modules) + Express
+- Database: MongoDB (Mongoose ODM)
+- AI Provider: OpenAI GPT-3.5-turbo (with retry/backoff + mock fallback when unavailable)
+- Email: Nodemailer (SMTP send), `imap-simple` + `mailparser` (IMAP fetch & parse)
+- Key libraries: axios, mongoose, nodemailer, imap-simple, mailparser, openai client
 
-#### Create RFP from Natural Language
-```http
-POST /api/rfps
-Content-Type: application/json
+---
 
-{
-  "naturalLanguageInput": "I need to procure laptops and monitors for our new office. Budget is $50,000 total..."
-}
+## 3. API Documentation
+All endpoints are under `http://localhost:5002/api`
 
-Response:
-{
-  "success": true,
-  "message": "RFP created successfully",
-  "rfp": {
-    "_id": "...",
-    "title": "...",
-    "description": "...",
-    "budget": 50000,
-    "currency": "USD",
-    "items": [...],
-    "deliveryTimeline": "Within 30 days",
-    "paymentTerms": "Net 30",
-    "warrantyRequirements": "Minimum 1 year warranty",
-    "status": "draft"
-  }
-}
+- POST /api/rfps
+  - Create RFP from natural language
+  - Body: `{ "naturalLanguageInput": "Buy 10 laptops ..." }`
+  - Success (201):
+```json
+{ "success": true, "rfp": { "_id": "...", "title": "...", "status": "draft" } }
+```
+  - Error (400/500):
+```json
+{ "error": "RFP ID and vendor IDs are required" }
 ```
 
-#### Get All RFPs
-```http
-GET /api/rfps
-
-Response:
-{
-  "success": true,
-  "rfps": [...]
-}
+- GET /api/rfps
+  - Get list of RFPs
+  - Params: none
+  - Success (200):
+```json
+{ "success": true, "rfps": [ {"_id":"...","title":"...","status":"sent"} ] }
+```
+  - Error (500):
+```json
+{ "error": "Failed to fetch RFPs" }
 ```
 
-#### Get RFP by ID
-```http
-GET /api/rfps/{id}
-
-Response:
-{
-  "success": true,
-  "rfp": {...}
-}
+- POST /api/proposals/send
+  - Send RFP to selected vendors via email
+  - Body: `{ "rfpId": "<id>", "vendorIds": ["id1","id2"] }`
+  - Success (200):
+```json
+{ "success": true, "message": "RFP sent to vendors", "results": [{"vendorId":"...","status":"sent"}] }
+```
+  - Error (400/404/500):
+```json
+{ "error": "RFP not found" }
 ```
 
-#### Update RFP
-```http
-PUT /api/rfps/{id}
-Content-Type: application/json
-
-{
-  "title": "Updated title",
-  "status": "sent"
-}
+- POST /api/proposals/check
+  - Poll inbox for new vendor replies (parses proposals)
+  - Body: none
+  - Success (200):
+```json
+{ "success": true, "message": "Found and parsed 0 proposals (Email service not configured - no new emails to check)", "proposals": [] }
+```
+  - Error (500):
+```json
+{ "error": "Failed to check for proposals" }
 ```
 
-#### Delete RFP
-```http
-DELETE /api/rfps/{id}
+- GET /api/proposals/rfp/:rfpId
+  - Fetch proposals for a given RFP (returns parsed data + vendor details)
+  - Example success (200):
+```json
+{ "success": true, "proposals": [ { "vendorId": {"_id":"...","name":"Vendor A"}, "parsedData": {"price":40000,"currency":"USD","completeness":90}, "score":75 } ] }
+```
+  - Error (404/500):
+```json
+{ "error": "No proposals found for this RFP" }
 ```
 
-### Vendor Endpoints
-
-#### Create Vendor
-```http
-POST /api/vendors
-Content-Type: application/json
-
-{
-  "name": "Vendor Name",
-  "email": "vendor@example.com",
-  "contactPerson": "John Doe",
-  "phone": "+1-800-123-4567",
-  "company": "Vendor Company",
-  "notes": "Optional notes"
-}
-
-Response:
-{
-  "success": true,
-  "message": "Vendor created successfully",
-  "vendor": {...}
-}
+- POST /api/proposals/evaluate/:rfpId
+  - Evaluate and compare proposals using AI (scoring + recommendation)
+  - Body: none
+  - Success (200):
+```json
+{ "success": true, "evaluation": { "evaluations": [{"vendorName":"Vendor A","score":75,"summary":"...","strengths":[],"weaknesses":[]}], "recommendation": { "selectedVendor":"Vendor A","reasoning":"..." } }, "proposals": [...] }
+```
+  - Error (500):
+```json
+{ "error": "Failed to evaluate proposals" }
 ```
 
-#### Get All Vendors
-```http
-GET /api/vendors
+Notes:
+- Endpoints return structured JSON. Client-side code (frontend `src/services/api.js`) uses Axios with base `http://localhost:5002/api`.
 
-Response:
-{
-  "success": true,
-  "vendors": [...]
-}
-```
+---
 
-#### Get Vendor by ID
-```http
-GET /api/vendors/{id}
-```
+## 4. Decisions & Assumptions
 
-#### Update Vendor
-```http
-PUT /api/vendors/{id}
-Content-Type: application/json
+### a. Key design decisions
+-+- Data models: `RFP`, `Vendor`, `Proposal`. Proposals store `parsedData` (price, delivery, paymentTerms, warranty, technical specs, completeness) and `evaluation` metadata (score, summary, strengths/weaknesses).
+-+- Flow: create RFP (from natural language), send to selected vendors, vendor replies are fetched from inbox and parsed into structured `Proposal` documents, proposals can be AI-evaluated and compared.
+-+- Scoring: numeric 0–100 score per proposal. When OpenAI is available, the system prompts the model to return JSON with scores and rationale. When AI is unavailable, a deterministic heuristic fallback uses `parsedData.completeness`, price compliance, and timeline to derive scores.
+-+- Architecture: monolithic Express backend with clearly separated routes → controllers → services (AI + email) → models. This keeps code readable and allows a future migration to microservices.
 
-{
-  "name": "Updated Name"
-}
-```
+### b. Assumptions
+-+- Vendor replies are either in email body or attachments; `mailparser` + IMAP parts cover common formats (plain text, HTML, attachments). The parser attempts to extract price, delivery timeline, payment terms, warranty, and technical specs.
+-+- Email `From` header includes vendor email address that matches a `Vendor` record in DB. If not matched, the reply is ignored.
+-+- The AI is asked to return strict JSON. The service extracts JSON using a regex and falls back to a safe mock evaluator if AI fails or rate limits.
+-+- Limitations: parsing complex PDFs or non-standard reply templates may fail; in production, add a dedicated document OCR/parsing pipeline and stricter email routing (unique reply-to addresses per RFP).
 
-#### Delete Vendor
-```http
-DELETE /api/vendors/{id}
-```
+---
 
-### Proposal Endpoints
+## 5. AI Tools Usage
 
-#### Send RFP to Vendors
-```http
-POST /api/proposals/send
-Content-Type: application/json
+### a. Tools used
+- GitHub Copilot — assisted during development with small code suggestions and boilerplate
+- OpenAI (ChatGPT/GPT-3.5-turbo) — primary LLM for parsing proposals and evaluating/comparing proposals
+- Claude / Cursor (ad-hoc experimentation) — considered for alternative prompt approaches and design brainstorming
 
-{
-  "rfpId": "rfp_id_here",
-  "vendorIds": ["vendor_id_1", "vendor_id_2"]
-}
+### b. What they helped with
+- Rapidly drafting service-layer code and retry/backoff patterns
+- Designing robust prompts to request structured JSON responses from the LLM
+- Suggesting fallback heuristics when LLM calls fail (rate limits, malformed responses)
 
-Response:
-{
-  "success": true,
-  "message": "RFP sent to vendors",
-  "results": [
-    {"vendorId": "...", "status": "sent"}
-  ]
-}
-```
+### c. Key prompts / approaches
+- For evaluation: ask the model to return a JSON object with `evaluations` (vendorName, score 0-100, summary, strengths, weaknesses) and `recommendation` (selectedVendor, reasoning, riskFactors, nextSteps).
+- For parsing proposals: ask the model to extract price, currency, payment terms, delivery timeline, warranty, technical specs, and a `completeness` percentage.
 
-#### Check for New Proposals
-```http
-POST /api/proposals/check
+### d. What I learned
+- Always validate and sanitize LLM outputs; require JSON and implement fallback logic.
+- Use retry with exponential backoff for transient API errors (429). Provide a deterministic fallback so the product remains usable without live AI.
+- Keep prompts scoped and include strict output format instructions to reduce parsing errors.
 
-Response:
-{
-  "success": true,
-  "message": "Found and parsed 2 proposals",
-  "proposals": [...]
-}
-```
+---
+
+Follow-up: if you want, I can (a) add a minimal health-check script to verify email connectivity, (b) add a CLI script to seed a single test proposal into the DB for UI demo, or (c) keep the repo trimmed to this single `README.md` as requested.
 
 #### Get Proposals by RFP
 ```http
